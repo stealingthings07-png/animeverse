@@ -1,374 +1,210 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080510">
-<title>AnimeVerse | Discover. Explore. Enjoy.</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{
- --bg:#080510;--panel:#120b20;--purple:#8b22ff;
- --violet:#bd55ff;--pink:#e45cff;--text:#fff;
- --muted:#b5a9c4;--border:#38204e;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
-button,input{font:inherit}
-a{text-decoration:none;color:inherit}
-.container{width:96%;max-width:1600px;margin:auto}
-header{
- height:86px;position:sticky;top:0;z-index:20;
- background:#080510ed;backdrop-filter:blur(20px);
- border-bottom:1px solid #ffffff16;
-}
-.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.brand{display:flex;align-items:center;gap:12px;min-width:235px}
-.dragon{width:75px;height:68px;filter:drop-shadow(0 0 13px #a52cff99)}
-.brand-title{font-size:30px;font-weight:800;letter-spacing:-1.5px}
-.brand-title span{color:#c65aff}
-.brand-sub{font-size:13px;color:#ddd4e8;margin-top:-2px}
-.links{display:flex;align-items:center;gap:25px}
-.links a{font-size:14px;color:#e7deef;white-space:nowrap}
-.links a:hover{color:#d47bff}
-.links .active{background:linear-gradient(110deg,#a32aff,#6c18e8);padding:13px 19px;border-radius:30px;box-shadow:0 0 25px #8b22ff77}
-.nav-tools{display:flex;align-items:center;gap:14px}
-.search{width:285px;height:47px;border:1px solid #55416b;border-radius:28px;display:flex;align-items:center;padding:0 17px;gap:10px;background:#100b1c}
-.search input{background:none;border:0;outline:0;color:white;width:100%;font-size:13px}
-.search input::placeholder{color:#9d91aa}
-.round-btn{border:0;background:#180e28;color:white;width:43px;height:43px;border-radius:50%;font-size:20px}
-.avatar{height:49px;width:49px;border:2px solid #a94cff;border-radius:50%;object-fit:cover;background:#241333}
-.menu{display:none;background:none;border:0;color:white;font-size:26px}
+const API = "https://api.jikan.moe/v4";
+const titles = [
+  "One Piece",
+  "Naruto",
+  "Bleach",
+  "Kimetsu no Yaiba",
+  "Boku no Hero Academia",
+  "Shingeki no Kyojin"
+];
 
-/* HERO */
-.hero{
- position:relative;height:390px;overflow:hidden;
- border-bottom:1px solid #52246d;
- background:#160d24;
-}
-.hero-bg{
- position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
- opacity:.78;filter:saturate(1.2);
-}
-.hero-shade{
- position:absolute;inset:0;
- background:linear-gradient(90deg,#090510 0%,#090510ed 23%,#09051070 48%,transparent 85%),
- linear-gradient(0deg,#090510 0%,transparent 28%);
-}
-.hero-copy{position:relative;z-index:2;padding:46px 3%;max-width:570px}
-.trend-label{color:#ffc64b;font-weight:800;font-size:14px;margin-bottom:16px}
-.hero h1{
- font-size:clamp(48px,6vw,86px);line-height:.98;
- font-weight:800;letter-spacing:-4px;
- font-family:Georgia,serif;font-style:italic;
- background:linear-gradient(100deg,#ffd44e,#ff9b36 55%,#e95dff);
- color:transparent;background-clip:text;
-}
-.hero h2{font-size:23px;color:#ffc14b;margin:15px 0 9px;font-weight:800}
-.hero p{font-size:15px;line-height:1.55;color:#f0e9f5;max-width:390px}
-.hero-actions{display:flex;gap:13px;margin-top:20px}
-.action{
- border:1px solid #a94cff;border-radius:12px;padding:13px 20px;
- font-weight:800;font-size:14px;display:inline-flex;gap:9px;align-items:center;
-}
-.action.primary{background:linear-gradient(110deg,#a72aff,#6e16e8);box-shadow:0 0 24px #9b2aff77}
-.action.secondary{background:#100b1ccc;border-color:#a89ab8}
-.hero-dots{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:3}
-.hero-dots span{width:28px;height:8px;border-radius:10px;background:#ffffff55}
-.hero-dots span:first-child{background:#a52aff;width:39px}
-.hero-arrow{position:absolute;z-index:3;top:44%;border:0;background:#09051099;color:white;font-size:30px;border-radius:50%;width:42px;height:42px}
-.hero-arrow.left{left:12px}.hero-arrow.right{right:12px}
+const grid = document.getElementById("animeGrid");
+let items = [];
 
-/* SECTION */
-.section{padding:16px 0 8px}
-.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
-.section-heading h2{font-size:25px;font-weight:800;letter-spacing:-.7px}
-.section-heading h2 span{color:#d9a0ff}
-.see-all{font-size:13px;color:#d7b1ff}
-.trending-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px}
-.anime-card{min-width:0;border-radius:14px;overflow:hidden;background:#160e22;border:1px solid #57316e;transition:.25s}
-.anime-card:hover{transform:translateY(-5px);box-shadow:0 8px 25px #8b22ff33;border-color:#bd55ff}
-.poster{height:170px;position:relative;background:linear-gradient(135deg,#241039,#090510)}
-.poster img{width:100%;height:100%;object-fit:cover;display:block}
-.poster:after{content:"";position:absolute;inset:50% 0 0;background:linear-gradient(transparent,#080510dd)}
-.play{
- position:absolute;right:9px;bottom:9px;z-index:2;
- width:38px;height:38px;border-radius:50%;border:2px solid white;
- color:white;background:#090510d9;font-size:16px;
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function notify(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2500);
 }
-.anime-meta{padding:8px 10px 10px}
-.anime-meta h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rating{font-size:12px;color:#f7d76c;margin-top:4px}
-.genre-name{color:#d5c7e0}
 
-/* LOWER AREA */
-.lower{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:25px;padding-top:13px}
-.genre-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
-.genre{
- min-height:105px;border:1px solid #7135a0;border-radius:12px;
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- gap:8px;background:radial-gradient(circle at 50% 0%,#58247a66,#170d24);
- transition:.2s;
+function placeholder(label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700">
+    <rect width="100%" height="100%" fill="#1b0d2b"/>
+    <text x="50%" y="48%" fill="#d9a0ff" font-size="30"
+      text-anchor="middle" font-family="Arial">${label}</text>
+    <text x="50%" y="56%" fill="#ffffff" font-size="18"
+      text-anchor="middle" font-family="Arial">AnimeVerse</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
-.genre:hover{background:#321348;transform:translateY(-3px);box-shadow:0 0 17px #9a31ef55}
-.genre svg{width:37px;height:37px;stroke:#e5c4ff;fill:none;stroke-width:1.8}
-.genre b{font-size:12px}
-.continue{
- border:2px solid #a02dff;border-radius:17px;padding:13px;
- background:linear-gradient(135deg,#261039,#10091c);
- box-shadow:0 0 24px #8d20ff55;
-}
-.continue-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
-.continue-head strong{font-size:17px}
-.continue-head span{font-size:11px;color:#d3a2ff}
-.continue-item{display:flex;align-items:center;gap:12px}
-.continue-item img{width:102px;height:75px;object-fit:cover;border-radius:9px;border:1px solid #a54cff}
-.continue-info{flex:1;min-width:0}
-.continue-info b{font-size:13px}
-.continue-info small{display:block;color:#c4b5d1;margin-top:5px}
-.progress{height:5px;background:#ffffff25;border-radius:10px;margin-top:9px}
-.progress span{display:block;width:67%;height:100%;background:#bd55ff;border-radius:10px}
-.continue-play{height:38px;width:38px;border-radius:50%;border:1px solid #d08aff;color:white;background:#4c1673;font-size:15px}
-footer{border-top:1px solid #ffffff17;margin-top:35px;padding:24px 0;color:#9f91ad;font-size:12px}
-footer .container{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#28123c;border:1px solid #a94cff;padding:12px 18px;border-radius:10px;z-index:50;transition:.2s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:1100px){
- .brand{min-width:auto}.brand-title{font-size:23px}.dragon{width:55px}
- .links{gap:13px}.links a{font-size:12px}.search{width:190px}
- .lower{grid-template-columns:1fr}.continue{max-width:100%}
-}
-@media(max-width:760px){
- header{height:70px}.container{width:94%}
- .brand-title{font-size:21px}.brand-sub{font-size:10px}.dragon{width:48px;height:48px}
- .menu{display:block}.links{
- display:none;position:absolute;top:70px;left:0;right:0;
- padding:20px 5%;background:#10091b;flex-direction:column;align-items:flex-start;
- border-bottom:1px solid #56316b
- }
- .links.open{display:flex}
- .nav-tools{gap:7px}.search{width:42px;height:42px;padding:0 12px}
- .search input{display:none}.round-btn{display:none}
- .avatar{width:39px;height:39px}
- .hero{height:430px}
- .hero-bg{object-position:62% center}
- .hero-shade{background:linear-gradient(0deg,#090510 0%,#090510ed 30%,#09051055 75%,#09051020)}
- .hero-copy{padding:215px 5% 20px}
- .hero h1{font-size:53px;letter-spacing:-2px}
- .hero h2{font-size:18px}.hero p{font-size:12px;max-width:300px}
- .action{padding:11px 13px;font-size:12px}
- .hero-arrow{top:35%;width:35px;height:35px}
- .trending-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
- .poster{height:155px}.anime-meta{padding:7px}
- .anime-meta h3{font-size:11px}.rating{font-size:10px}
- .section-heading h2{font-size:20px}
- .lower{gap:16px}.genre-grid{grid-template-columns:repeat(4,1fr);gap:8px}
- .genre{min-height:90px}.genre b{font-size:10px}
-}
-@media(max-width:390px){
- .brand-title{font-size:18px}.brand{gap:6px}
- .trending-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .poster{height:190px}
- .hero h1{font-size:44px}
- .genre-grid{grid-template-columns:repeat(3,1fr)}
-}
-</style>
-</head>
-<body>
 
-<header>
- <div class="container nav">
-  <a class="brand" href="#home">
-   <svg class="dragon" viewBox="0 0 100 90" aria-label="AnimeVerse dragon logo">
-    <defs><linearGradient id="dragonGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ed8cff"/><stop offset="1" stop-color="#7414ff"/></linearGradient></defs>
-    <path d="M12 62C22 55 25 44 21 29L39 39 48 12 58 31 77 19 70 42 91 38 76 56 86 67 62 65 48 82 43 65 12 62Z" fill="url(#dragonGrad)"/>
-    <path d="M31 48L47 53 62 44 55 60 39 62Z" fill="#090510"/>
-    <path d="M48 12L43 3 58 15M77 19L88 10 84 28M21 29L7 18 17 40" fill="none" stroke="#d78aff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="64" cy="38" r="3" fill="#fff"/>
-   </svg>
-   <div><div class="brand-title">Anime<span>Verse</span></div><div class="brand-sub">Discover. Explore. Enjoy.</div></div>
-  </a>
+async function getJSON(url, attempts = 3) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const response = await fetch(url);
 
-  <nav class="links" id="links">
-   <a class="active" href="#home">◆ Home</a>
-   <a href="#trending">◈ Anime⌄</a>
-   <a href="#genres">◉ Genres⌄</a>
-   <a href="#watchlist">♡ Watchlist</a>
-   <a href="#about">◎ About</a>
-  </nav>
+      if (!response.ok) {
+        throw new Error("API response: " + response.status);
+      }
 
-  <div class="nav-tools">
-   <label class="search">⌕ <input id="search" placeholder="Search anime..."></label>
-   <button class="round-btn" aria-label="Notifications" onclick="notify('You are all caught up!')">♟</button>
-   <img class="avatar" id="avatar" alt="Luffy profile">
-   <button class="menu" id="menu" aria-label="Menu">☰</button>
-  </div>
- </div>
-</header>
+      const result = await response.json();
+      return result;
+    } catch (error) {
+      console.warn("Image data request failed:", error);
 
-<main id="home">
- <section class="hero">
-  <img class="hero-bg" id="heroBg" alt="One Piece adventure background">
-  <div class="hero-shade"></div>
-  <button class="hero-arrow left" aria-label="Previous">‹</button>
-  <button class="hero-arrow right" aria-label="Next">›</button>
-  <div class="hero-copy">
-   <div class="trend-label">🔥 #1 TRENDING</div>
-   <h1>One Piece</h1>
-   <h2>Set Sail for the Grand Adventure!</h2>
-   <p>Join Luffy and his crew on an epic journey to become the Pirate King!</p>
-   <div class="hero-actions">
-    <a class="action primary" id="watchNow" href="https://myanimelist.net/anime/21/One_Piece" target="_blank" rel="noopener">▶ Watch Now</a>
-    <a class="action secondary" href="#trending">ⓘ More Info</a>
-   </div>
-  </div>
-  <div class="hero-dots"><span></span><span></span><span></span><span></span><span></span></div>
- </section>
-
- <div class="container">
-  <section class="section" id="trending">
-   <div class="section-heading"><h2>⭐ Trending Now <span>›</span></h2><a class="see-all" href="#trending">See All →</a></div>
-   <div class="trending-grid" id="animeGrid">
-    <p>Loading anime posters...</p>
-   </div>
-  </section>
-
-  <div class="lower">
-   <section class="section" id="genres">
-    <div class="section-heading"><h2>▦ Browse by Genre <span>›</span></h2></div>
-    <div class="genre-grid">
-     <a class="genre" href="#trending" data-genre="Action">
-      <svg viewBox="0 0 40 40"><path d="M8 31L29 10M23 8l9 9M7 22l11 11M7 9l24 24"/></svg><b>Action</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Adventure">
-      <svg viewBox="0 0 40 40"><path d="M20 4L36 34 20 27 4 34Z"/><path d="M20 27V4"/></svg><b>Adventure</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Fantasy">
-      <svg viewBox="0 0 40 40"><path d="M20 3l4 12 13 5-13 5-4 12-5-12-12-5 12-5Z"/></svg><b>Fantasy</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Drama">
-      <svg viewBox="0 0 40 40"><path d="M8 8h24v24H8zM14 15h12M14 21h12M14 27h8"/></svg><b>Drama</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Comedy">
-      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M13 16h1M26 16h1M12 23q8 12 16 0"/></svg><b>Comedy</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Sports">
-      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><path d="M20 4l4 10-4 6-10-2-6-8M24 14l10-3M20 20l-3 12M20 20l13 7"/></svg><b>Sports</b>
-     </a>
-     <a class="genre" href="#trending" data-genre="Sci-Fi">
-      <svg viewBox="0 0 40 40"><ellipse cx="20" cy="20" rx="17" ry="7" transform="rotate(-30 20 20)"/><circle cx="20" cy="20" r="8"/><path d="M8 31l-4 4M30 8l5-4"/></svg><b>Sci-Fi</b>
-     </a>
-    </div>
-   </section>
-
-   <aside class="continue" id="watchlist">
-    <div class="continue-head"><strong>👑 Continue Watching</strong><span>See All →</span></div>
-    <div class="continue-item">
-     <img id="continueImg" alt="Naruto Shippuden poster">
-     <div class="continue-info"><b>Naruto Shippuden</b><small>Season 1 · Episode 24</small><div class="progress"><span></span></div></div>
-     <button class="continue-play" onclick="notify('Add your licensed video player to continue watching.')">▶</button>
-    </div>
-   </aside>
-  </div>
-
-  <section class="section" id="about">
-   <div class="section-heading"><h2>About AnimeVerse</h2></div>
-   <p style="color:#b5a9c4;font-size:13px;line-height:1.8;max-width:700px">
-    Discover your next anime adventure. Explore popular series, browse genres and keep track of the anime you love.
-    AnimeVerse is an independent fan-made discovery website. Anime information and artwork are retrieved from Jikan's public API.
-   </p>
-  </section>
- </div>
-</main>
-
-<footer><div class="container"><b style="color:#c65aff">ANIMEVERSE ✦</b><span>Discover. Explore. Enjoy.</span><span>Independent anime discovery experience.</span></div></footer>
-<div class="toast" id="toast"></div>
-
-<script>
-const API="https://api.jikan.moe/v4";
-const titles=["One Piece","Naruto","Bleach","Kimetsu no Yaiba","Boku no Hero Academia","Shingeki no Kyojin"];
-const grid=document.getElementById("animeGrid");
-let items=[];
-
-function notify(message){
- const el=document.getElementById("toast");
- el.textContent=message;el.classList.add("show");
- setTimeout(()=>el.classList.remove("show"),2200);
-}
-async function getJSON(url){
- try{
-  const res=await fetch(url);
-  if(!res.ok)throw new Error("Request failed");
-  return await res.json();
- }catch(e){return null}
-}
-async function loadCharacter(name){
- const data=await getJSON(API+"/characters?q="+encodeURIComponent(name)+"&limit=1");
- return data?.data?.[0]?.images?.webp?.image_url || data?.data?.[0]?.images?.jpg?.image_url || "";
-}
-async function loadHero(){
- const [luffy,onePiece]=await Promise.all([
-  loadCharacter("Monkey D. Luffy"),
-  getJSON(API+"/anime?q=One%20Piece&limit=1")
- ]);
- if(luffy)document.getElementById("avatar").src=luffy;
- const poster=onePiece?.data?.[0]?.images?.jpg?.large_image_url;
- if(poster){
-  document.getElementById("heroBg").src=poster;
-  document.getElementById("continueImg").src=poster;
- }
-}
-async function loadCards(){
- grid.innerHTML="";
- for(let i=0;i<titles.length;i++){
-  const data=await getJSON(API+"/anime?q="+encodeURIComponent(titles[i])+"&limit=1");
-  const anime=data?.data?.[0];
-  if(anime){
-   items.push(anime);
-   const image=anime.images?.webp?.large_image_url||anime.images?.jpg?.large_image_url||"";
-   const card=document.createElement("article");
-   card.className="anime-card";
-   card.dataset.genres=(anime.genres||[]).map(g=>g.name.toLowerCase()).join(",");
-   card.innerHTML=`
-    <div class="poster">
-     <img src="${image}" alt="${anime.title} poster" loading="lazy">
-     <button class="play" aria-label="View anime" onclick="window.open('${anime.url}','_blank','noopener')">▶</button>
-    </div>
-    <div class="anime-meta">
-     <h3>${anime.title}</h3>
-     <div class="rating">★ ${anime.score||"—"} <span class="genre-name"> · ${(anime.genres?.[0]?.name)||"Anime"}</span></div>
-    </div>`;
-   grid.appendChild(card);
+      if (i < attempts - 1) {
+        await wait(2500);
+      }
+    }
   }
-  await new Promise(resolve=>setTimeout(resolve,900));
- }
- if(!items.length)grid.innerHTML="<p>Anime posters are temporarily unavailable. Refresh to try again.</p>";
+
+  return null;
 }
-document.getElementById("search").addEventListener("input",e=>{
- const q=e.target.value.toLowerCase();
- document.querySelectorAll(".anime-card").forEach(card=>{
-  card.style.display=card.textContent.toLowerCase().includes(q)?"block":"none";
- });
-});
-document.querySelectorAll("[data-genre]").forEach(link=>{
- link.addEventListener("click",()=>{
-  const genre=link.dataset.genre.toLowerCase();
-  document.querySelectorAll(".anime-card").forEach(card=>{
-   card.style.display=card.dataset.genres.includes(genre)?"block":"none";
+
+function setImage(element, url, label) {
+  element.onerror = () => {
+    element.onerror = null;
+    element.src = placeholder(label);
+  };
+
+  element.src = url || placeholder(label);
+}
+
+async function loadHero() {
+  const avatar = document.getElementById("avatar");
+  const hero = document.getElementById("heroBg");
+  const continueImg = document.getElementById("continueImg");
+
+  const characterData = await getJSON(
+    API + "/characters?q=Monkey%20D.%20Luffy&limit=1"
+  );
+
+  const luffy = characterData?.data?.[0]?.images?.webp?.image_url ||
+    characterData?.data?.[0]?.images?.jpg?.image_url;
+
+  setImage(avatar, luffy, "Luffy");
+
+  await wait(1200);
+
+  const onePieceData = await getJSON(
+    API + "/anime?q=One%20Piece&limit=1"
+  );
+
+  const onePiece = onePieceData?.data?.[0];
+  const onePieceImage = onePiece?.images?.webp?.large_image_url ||
+    onePiece?.images?.jpg?.large_image_url;
+
+  setImage(hero, onePieceImage, "ONE PIECE");
+
+  await wait(1200);
+
+  const narutoData = await getJSON(
+    API + "/anime?q=Naruto%20Shippuden&limit=1"
+  );
+
+  const naruto = narutoData?.data?.[0];
+  const narutoImage = naruto?.images?.webp?.large_image_url ||
+    naruto?.images?.jpg?.large_image_url;
+
+  setImage(continueImg, narutoImage, "NARUTO");
+}
+
+async function loadCards() {
+  grid.innerHTML = "<p>Loading anime posters...</p>";
+  items = [];
+
+  for (let i = 0; i < titles.length; i++) {
+    const url = API + "/anime?q=" +
+      encodeURIComponent(titles[i]) + "&limit=1";
+
+    const result = await getJSON(url);
+    const anime = result?.data?.[0];
+
+    if (anime) {
+      items.push(anime);
+
+      const image = anime.images?.webp?.large_image_url ||
+        anime.images?.jpg?.large_image_url || "";
+
+      const card = document.createElement("article");
+      card.className = "anime-card";
+      card.dataset.genres = (anime.genres || [])
+        .map(g => g.name.toLowerCase()).join(",");
+
+      const poster = document.createElement("div");
+      poster.className = "poster";
+
+      const img = document.createElement("img");
+      img.alt = anime.title + " poster";
+      img.loading = "lazy";
+      setImage(img, image, anime.title);
+
+      const play = document.createElement("button");
+      play.className = "play";
+      play.textContent = "▶";
+      play.setAttribute("aria-label", "View anime");
+      play.addEventListener("click", () => {
+        if (anime.url) window.open(anime.url, "_blank", "noopener");
+      });
+
+      poster.append(img, play);
+
+      const meta = document.createElement("div");
+      meta.className = "anime-meta";
+
+      const heading = document.createElement("h3");
+      heading.textContent = anime.title;
+
+      const rating = document.createElement("div");
+      rating.className = "rating";
+      rating.textContent = "★ " + (anime.score || "—");
+
+      const genre = document.createElement("span");
+      genre.className = "genre-name";
+      genre.textContent = " · " + (anime.genres?.[0]?.name || "Anime");
+
+      rating.appendChild(genre);
+      meta.append(heading, rating);
+      card.append(poster, meta);
+      grid.appendChild(card);
+    }
+
+    await wait(1300);
+  }
+
+  if (!items.length) {
+    grid.innerHTML =
+      "<p>Anime data could not load. Please check your internet and refresh.</p>";
+  }
+}
+
+// Search
+document.getElementById("search").addEventListener("input", event => {
+  const query = event.target.value.toLowerCase();
+
+  document.querySelectorAll(".anime-card").forEach(card => {
+    card.style.display =
+      card.textContent.toLowerCase().includes(query) ? "" : "none";
   });
- });
 });
-document.getElementById("menu").addEventListener("click",()=>{
- document.getElementById("links").classList.toggle("open");
+
+// Genre filters
+document.querySelectorAll("[data-genre]").forEach(link => {
+  link.addEventListener("click", () => {
+    const genre = link.dataset.genre.toLowerCase();
+
+    document.querySelectorAll(".anime-card").forEach(card => {
+      card.style.display =
+        card.dataset.genres.split(",").includes(genre) ? "" : "none";
+    });
+  });
 });
-document.querySelectorAll(".links a").forEach(a=>a.addEventListener("click",()=>{
- document.getElementById("links").classList.remove("open");
-}));
+
+// Mobile menu
+document.getElementById("menu").addEventListener("click", () => {
+  document.getElementById("links").classList.toggle("open");
+});
+
+document.querySelectorAll(".links a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.getElementById("links").classList.remove("open");
+  });
+});
+
+// Start loading
 loadHero();
 loadCards();
-</script>
-</body>
-</html>

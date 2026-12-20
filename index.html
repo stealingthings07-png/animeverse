@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090914">
+  <title>AnimeVerse - Your Anime Universe</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #090914;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 6%;
+      background: #11111f;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      color: #a78bfa;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+
+    .hero {
+      min-height: 430px;
+      padding: 90px 7%;
+      display: flex;
+      align-items: center;
+      background:
+        linear-gradient(90deg, #090914 15%, #090914dd 55%, transparent),
+        linear-gradient(135deg, #30205e, #111126 60%, #541d46);
+    }
+
+    .hero-content {
+      max-width: 550px;
+    }
+
+    .tag {
+      color: #c4b5fd;
+      letter-spacing: 3px;
+      font-size: 12px;
+    }
+
+    h1 {
+      font-size: clamp(38px, 7vw, 65px);
+      margin: 18px 0;
+    }
+
+    .hero p {
+      color: #c5c5d5;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: #8b5cf6;
+      color: white;
+      padding: 13px 25px;
+      border-radius: 7px;
+      border: none;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .section {
+      padding: 35px 6%;
+    }
+
+    .section h2 {
+      margin-bottom: 22px;
+      font-size: 25px;
+    }
+
+    .anime-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 18px;
+    }
+
+    .anime-card {
+      background: #171727;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #292940;
+      transition: transform .2s;
+    }
+
+    .anime-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .poster {
+      height: 190px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 48px;
+      background: linear-gradient(145deg, #4c1d95, #171727);
+    }
+
+    .poster.two {
+      background: linear-gradient(145deg, #991b1b, #171727);
+    }
+
+    .poster.three {
+      background: linear-gradient(145deg, #075985, #171727);
+    }
+
+    .poster.four {
+      background: linear-gradient(145deg, #9d174d, #171727);
+    }
+
+    .poster.five {
+      background: linear-gradient(145deg, #166534, #171727);
+    }
+
+    .anime-info {
+      padding: 13px;
+    }
+
+    .anime-info h3 {
+      font-size: 16px;
+      margin-bottom: 7px;
+    }
+
+    .anime-info p {
+      color: #aaaabb;
+      font-size: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 13px;
+      border-radius: 7px;
+      border: 1px solid #34344b;
+      background: #171727;
+      color: white;
+      margin-bottom: 25px;
+      outline: none;
+    }
+
+    .notice {
+      margin: 20px 6%;
+      padding: 18px;
+      background: #171727;
+      border-left: 4px solid #8b5cf6;
+      color: #c5c5d5;
+      line-height: 1.6;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #85859a;
+      background: #11111f;
+      margin-top: 35px;
+      font-size: 13px;
+    }
+
+    @media(max-width: 600px) {
+      nav a { margin-left: 9px; font-size: 12px; }
+      header { padding: 17px 4%; }
+      .logo { font-size: 21px; }
+      .hero { min-height: 370px; padding: 65px 6%; }
+      .poster { height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AnimeVerse ✦</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#anime">Anime</a>
+    <a href="#about">About</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="tag">WELCOME TO YOUR ANIME UNIVERSE</div>
+    <h1>Enter a World Beyond Imagination.</h1>
+    <p>
+      Discover amazing anime stories, legendary characters
+      and unforgettable adventures — all in one place.
+    </p>
+    <a href="#anime" class="btn">Explore Anime</a>
+  </div>
+</section>
+
+<section class="section" id="anime">
+  <h2>✦ Explore Anime</h2>
+
+  <input
+    class="search-box"
+    id="search"
+    type="text"
+    placeholder="Search anime..."
+    oninput="searchAnime()"
+  >
+
+  <div class="anime-grid" id="animeGrid">
+
+    <div class="anime-card">
+      <div class="poster">🏴‍☠️</div>
+      <div class="anime-info">
+        <h3>One Piece</h3>
+        <p>Adventure • Fantasy</p>
+      </div>
+    </div>
+
+    <div class="anime-card">
+      <div class="poster two">🍥</div>
+      <div class="anime-info">
+        <h3>Naruto</h3>
+        <p>Action • Adventure</p>
+      </div>
+    </div>
+
+    <div class="anime-card">
+      <div class="poster three">⚔️</div>
+      <div class="anime-info">
+        <h3>Bleach</h3>
+        <p>Action • Supernatural</p>
+      </div>
+    </div>
+
+    <div class="anime-card">
+      <div class="poster four">🔥</div>
+      <div class="anime-info">
+        <h3>Demon Slayer</h3>
+        <p>Action • Fantasy</p>
+      </div>
+    </div>
+
+    <div class="anime-card">
+      <div class="poster five">🌿</div>
+      <div class="anime-info">
+        <h3>My Hero Academia</h3>
+        <p>Action • Superhero</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="notice" id="about">
+  <strong>About AnimeVerse</strong><br>
+  Our mission is to create a home for anime fans.
+  This is an early website demo. Full episodes will
+  only be added when properly licensed or provided
+  by their authorized creators.
+</div>
+
+<footer>
+  © 2026 AnimeVerse | Made for Anime Fans
+</footer>
+
+<script>
+  function searchAnime() {
+    const query = document.getElementById("search")
+      .value.toLowerCase();
+
+    document.querySelectorAll(".anime-card").forEach(card => {
+      const name = card.querySelector("h3")
+        .textContent.toLowerCase();
+
+      card.style.display = name.includes(query)
+        ? "block"
+        : "none";
+    });
+  }
+</script>
+
+</body>
+</html>

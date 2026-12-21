@@ -1,578 +1,83 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090611">
-<title>AnimeVerse | Discover. Explore. Enjoy.</title>
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#090611;color:white;font-family:Arial,sans-serif}
-header{position:sticky;top:0;z-index:10;background:#100b19f5;border-bottom:1px solid #30213e;padding:15px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.brand{font-size:24px;font-weight:900}
-.brand span{color:#b46aff}
-.brand small{display:block;font-size:10px;letter-spacing:3px;color:#b9a6ca;margin-top:5px}
-nav{display:flex;gap:18px;flex-wrap:wrap}
-button{cursor:pointer;font:inherit}
-nav button,.back{background:none;border:0;color:#cbbbdc;font-weight:bold}
-nav button:hover,.back:hover{color:#c18cff}
-.search{background:#1a1225;border:1px solid #48315d;border-radius:25px;padding:11px 15px;color:white;width:180px;max-width:100%}
-main{max-width:1400px;margin:auto;padding:20px 5%}
-.hero{min-height:420px;border-radius:22px;display:flex;align-items:center;background:linear-gradient(90deg,#090611 5%,#090611df 48%,#09061122),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=85') center/cover;margin-bottom:45px}
-.hero-content{padding:35px;max-width:650px}
-.eyebrow{color:#c18cff;font-size:12px;letter-spacing:3px;font-weight:bold}
-.hero h1{font-size:clamp(42px,7vw,75px);margin:15px 0}
-.hero p{color:#d2c5df;line-height:1.7}
-.primary,.secondary{border:0;border-radius:25px;padding:13px 20px;font-weight:bold;margin:4px}
-.primary{background:linear-gradient(100deg,#9749e9,#d44fcb);color:white}
-.secondary{background:#292033;color:white;border:1px solid #59416d}
-.section{margin:40px 0}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
-.section h2{font-size:24px;margin:0}
-.muted{color:#a99bb8;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:17px}
-.card{cursor:pointer;min-width:0;transition:.2s}
-.card:hover{transform:translateY(-5px)}
-.poster{height:245px;background:#21142f;border-radius:13px;overflow:hidden;position:relative}
-.poster img{width:100%;height:100%;object-fit:cover}
-.score{position:absolute;top:9px;left:9px;background:#100a1cdd;padding:6px;border-radius:7px;font-size:12px}
-.card h3{font-size:14px;margin:10px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card p{color:#a99bb8;font-size:12px;margin:0}
-.genres{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
-.genre{padding:17px 5px;border:1px solid #382747;border-radius:12px;background:#1a1225;color:white;font-weight:bold}
-.genre:hover,.genre.active{border-color:#b46aff;background:#382052}
-#details,#playerPage{display:none}
-.detail-top{display:grid;grid-template-columns:200px 1fr;gap:25px;margin:20px 0 35px}
-.detail-poster{width:100%;height:290px;object-fit:cover;border-radius:14px;background:#21142f}
-.detail-copy h1{font-size:34px;margin:8px 0}
-.detail-copy p{line-height:1.7;color:#c9bbd7}
-.pill{display:inline-block;background:#291b39;border:1px solid #51396a;border-radius:7px;padding:6px 9px;margin:3px;font-size:12px}
-.episodes{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.episode{background:#1a1225;border:1px solid #382747;border-radius:12px;color:white;padding:15px;text-align:left}
-.episode:hover{border-color:#b46aff}
-.episode small{display:block;color:#a99bb8;margin-top:7px}
-.player-wrap{background:#000;border:1px solid #49315c;border-radius:15px;overflow:hidden}
-video{display:block;width:100%;aspect-ratio:16/9;max-height:70vh;background:#000}
-.notice{padding:15px;background:#241a12;border:1px solid #60482a;color:#f1d8a9;border-radius:12px;margin:15px 0;line-height:1.6}
-.url-form{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
-.url-form input{flex:1;min-width:180px;padding:13px;border-radius:9px;border:1px solid #49365e;background:#171020;color:white}
-.url-form button{background:#9148df;border:0;color:white;padding:13px 18px;border-radius:9px;font-weight:bold}
-.status{color:#aa9bb9;font-size:13px;line-height:1.6}
-.empty{padding:30px;color:#a99bb8;text-align:center;grid-column:1/-1}
-footer{text-align:center;padding:30px;border-top:1px solid #30213e;color:#93849f;margin-top:50px}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}.genres{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:650px){
- header{justify-content:center}
- .brand{width:100%;text-align:center}
- nav{width:100%;justify-content:space-around;gap:8px}
- nav button{font-size:12px}
- .search{width:100%}
- main{padding:15px 4%}
- .hero{min-height:360px}
- .hero-content{padding:23px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
- .poster{height:230px}
- .genres{grid-template-columns:repeat(2,1fr)}
- .detail-top{grid-template-columns:110px 1fr;gap:14px}
- .detail-poster{height:165px}
- .detail-copy h1{font-size:23px}
- .episodes{grid-template-columns:repeat(2,1fr)}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnimeVerse Video Player</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #100b19;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    h1 { color: #bd83ff; }
+    .player {
+      width: 100%;
+      max-width: 900px;
+      margin: 25px auto;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .episode {
+      display: inline-block;
+      padding: 13px 20px;
+      margin: 8px;
+      border: 1px solid #9b55ff;
+      border-radius: 9px;
+      background: #26133b;
+      color: white;
+      cursor: pointer;
+    }
+    .episode:hover { background: #6330a0; }
+    p { color: #c9bdd6; }
+  </style>
 </head>
-
 <body>
-<header>
- <div class="brand">龍 Anime<span>Verse</span>
-  <small>DISCOVER. EXPLORE. ENJOY.</small>
- </div>
- <nav>
-  <button onclick="home()">Home</button>
-  <button onclick="goTo('animeSection')">Anime</button>
-  <button onclick="goTo('genreSection')">Genres</button>
-  <button onclick="showAbout()">About</button>
- </nav>
- <input class="search" id="search" placeholder="Search anime..." oninput="searchAnime(this.value)">
-</header>
 
-<main>
-<section id="homePage">
- <div class="hero">
-  <div class="hero-content">
-   <div class="eyebrow">WELCOME TO ANIMEVERSE</div>
-   <h1>ONE PIECE</h1>
-   <div class="pill">Adventure</div>
-   <div class="pill">Fantasy</div>
-   <p>Set sail with Luffy and his crew. Explore amazing anime worlds and discover your next favourite series.</p>
-   <button class="primary" onclick="openAnime(21)">Explore One Piece</button>
-   <button class="secondary" onclick="testPlayer()">▶ Test Player</button>
-  </div>
- </div>
+  <h1>AnimeVerse</h1>
+  <h2 id="videoTitle">Big Buck Bunny</h2>
 
- <section class="section" id="animeSection">
-  <div class="section-head">
-   <h2>🔥 Trending Anime</h2>
-   <span class="muted" id="catalogStatus">Loading...</span>
+  <div class="player">
+    <iframe
+      id="videoPlayer"
+      src="https://www.youtube-nocookie.com/embed/YE7VzlLtp-4?rel=0"
+      title="Big Buck Bunny - Blender Foundation"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen>
+    </iframe>
   </div>
-  <div class="grid" id="animeGrid">
-   <div class="empty">Loading anime...</div>
-  </div>
- </section>
 
- <section class="section" id="genreSection">
-  <div class="section-head"><h2>Explore Genres</h2></div>
-  <div class="genres">
-   <button class="genre" onclick="filterGenre('Action',this)">⚔️ Action</button>
-   <button class="genre" onclick="filterGenre('Adventure',this)">🧭 Adventure</button>
-   <button class="genre" onclick="filterGenre('Fantasy',this)">✨ Fantasy</button>
-   <button class="genre" onclick="filterGenre('Drama',this)">🎭 Drama</button>
-   <button class="genre" onclick="filterGenre('Comedy',this)">😂 Comedy</button>
-   <button class="genre" onclick="filterGenre('Sports',this)">🏆 Sports</button>
-   <button class="genre" onclick="filterGenre('Sci-Fi',this)">🚀 Sci-Fi</button>
-  </div>
- </section>
-</section>
+  <h3>Available videos</h3>
+  <button class="episode" onclick="playVideo()">
+    Play Big Buck Bunny
+  </button>
 
-<section id="details">
- <button class="back" onclick="home()">← Back to Home</button>
- <div class="detail-top">
-  <img id="detailPoster" class="detail-poster" alt="Anime poster">
-  <div class="detail-copy">
-   <div class="eyebrow">ANIME DETAILS</div>
-   <h1 id="detailTitle">Anime</h1>
-   <div id="detailMeta"></div>
-   <p id="synopsis"></p>
-   <button class="primary" onclick="playFirst()">▶ Watch Episode 1</button>
-  </div>
- </div>
- <section class="section">
-  <div class="section-head">
-   <h2>Episodes</h2>
-   <span class="muted" id="episodeStatus"></span>
-  </div>
-  <div class="episodes" id="episodeGrid"></div>
- </section>
-</section>
-
-<section id="playerPage">
- <button class="back" onclick="backToDetails()">← Back to Episodes</button>
- <div class="section-head" style="margin-top:20px">
-  <h2 id="playerTitle">Now Playing</h2>
-  <span id="playerEpisode" class="muted"></span>
- </div>
- <div class="player-wrap">
-  <video id="video" controls playsinline preload="metadata">
-   Your browser does not support video playback.
-  </video>
- </div>
- <div class="section-head" style="margin-top:15px">
-  <div>
-   <strong id="playingName">Video Player</strong>
-   <p class="status">Use the video controls to play, pause, adjust volume or fullscreen.</p>
-  </div>
-  <button class="secondary" onclick="nextEpisode()">Next Episode →</button>
- </div>
-
- <div class="notice" id="notice">Select an episode to start playing.</div>
-
- <section class="section">
-  <h2>Add Episode Video URL</h2>
-  <p class="status">
-   Add a direct MP4 or WebM video URL that you are authorized to use.
-   The URL will be saved in this browser for this episode.
+  <p>
+    Big Buck Bunny by Blender Foundation.
+    Licensed under Creative Commons Attribution 3.0.
   </p>
-  <div class="url-form">
-   <input id="videoURL" type="url" placeholder="Paste your video URL here">
-   <button onclick="saveVideo()">Save & Play</button>
-  </div>
-  <p id="saveStatus" class="status"></p>
- </section>
 
- <section class="section">
-  <h2>Episode List</h2>
-  <div class="episodes" id="playerEpisodes"></div>
- </section>
-</section>
-</main>
+  <script>
+    function playVideo() {
+      const player = document.getElementById("videoPlayer");
+      player.src =
+        "https://www.youtube-nocookie.com/embed/YE7VzlLtp-4?autoplay=1&rel=0";
+      document.getElementById("videoTitle").textContent =
+        "Big Buck Bunny";
+    }
+  </script>
 
-<footer>
- <strong>AnimeVerse</strong><br>
- Discover. Explore. Enjoy.<br>
- Anime information and artwork are from the anime catalogue API.
- AnimeVerse does not host anime episodes.
-</footer>
-
-<script>
-const API = "https://api.jikan.moe/v4";
-
-/* Add authorized episode video URLs here.
-   Format: "animeID:episodeNumber": "VIDEO_URL"
-   Example: "21:1": "https://your-site.com/onepiece-ep1.mp4"
-*/
-const VIDEO_SOURCES = {
- "demo:1": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
-};
-
-let animeList = [];
-let currentAnime = null;
-let currentEpisodes = [];
-let currentEpisode = 1;
-
-const $ = id => document.getElementById(id);
-
-async function api(path) {
- const response = await fetch(API + path);
- if (!response.ok) throw new Error("API error " + response.status);
- return response.json();
-}
-
-function imageOf(item) {
- return item?.images?.webp?.large_image_url ||
-        item?.images?.jpg?.large_image_url || "";
-}
-
-function safe(value) {
- return String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-/* ---------- Navigation ---------- */
-
-function home() {
- $("homePage").style.display = "block";
- $("details").style.display = "none";
- $("playerPage").style.display = "none";
- window.scrollTo({top:0, behavior:"smooth"});
-}
-
-function goTo(id) {
- home();
- setTimeout(() => $(id).scrollIntoView({behavior:"smooth"}), 100);
-}
-
-/* ---------- Catalogue ---------- */
-
-async function loadAnime() {
- try {
-  $("catalogStatus").textContent = "Loading...";
-  const result = await api("/top/anime?limit=24&sfw=true");
-  animeList = result.data || [];
-  renderAnime(animeList);
-  $("catalogStatus").textContent = animeList.length + " anime";
- } catch (error) {
-  $("catalogStatus").textContent = "Catalogue unavailable";
-  $("animeGrid").innerHTML =
-   '<div class="empty">Could not load anime. Check your internet and refresh.</div>';
- }
-}
-
-function renderAnime(items) {
- if (!items.length) {
-  $("animeGrid").innerHTML = '<div class="empty">No anime found.</div>';
-  return;
- }
-
- $("animeGrid").innerHTML = items.map(item => {
-  const id = Number(item.mal_id);
-  const image = imageOf(item);
-  return `
-   <article class="card" onclick="openAnime(${id})">
-    <div class="poster">
-     <img loading="lazy" src="${safe(image)}" alt="${safe(item.title)}">
-     <span class="score">⭐ ${safe(item.score || "N/A")}</span>
-    </div>
-    <h3>${safe(item.title)}</h3>
-    <p>${safe(item.type || "Anime")} · ${safe(item.episodes || "?")} episodes</p>
-   </article>`;
- }).join("");
-}
-
-let searchTimer;
-function searchAnime(query) {
- clearTimeout(searchTimer);
- searchTimer = setTimeout(async () => {
-  if (!query.trim()) {
-   renderAnime(animeList);
-   $("catalogStatus").textContent = animeList.length + " anime";
-   return;
-  }
-  $("catalogStatus").textContent = "Searching...";
-  try {
-   const result = await api("/anime?q=" + encodeURIComponent(query) + "&limit=24&sfw=true");
-   renderAnime(result.data || []);
-   $("catalogStatus").textContent = "Search results";
-  } catch (error) {
-   $("catalogStatus").textContent = "Search unavailable";
-  }
- }, 400);
-}
-
-async function filterGenre(genre, button) {
- document.querySelectorAll(".genre").forEach(b => b.classList.remove("active"));
- button.classList.add("active");
- $("catalogStatus").textContent = "Searching...";
- try {
-  const result = await api("/anime?q=" + encodeURIComponent(genre) + "&limit=24&sfw=true");
-  const items = (result.data || []).filter(item =>
-   (item.genres || []).some(g => g.name.toLowerCase().includes(genre.toLowerCase()))
-  );
-  renderAnime(items);
-  $("catalogStatus").textContent = genre + " anime";
-  goTo("animeSection");
- } catch (error) {
-  $("catalogStatus").textContent = "Could not load genre";
- }
-}
-
-/* ---------- Anime details ---------- */
-
-async function openAnime(id) {
- $("homePage").style.display = "none";
- $("details").style.display = "block";
- $("playerPage").style.display = "none";
- $("detailTitle").textContent = "Loading...";
- $("episodeGrid").innerHTML = '<div class="empty">Loading episodes...</div>';
- window.scrollTo({top:0, behavior:"smooth"});
-
- try {
-  const [detail, episodes] = await Promise.all([
-   api("/anime/" + id + "/full"),
-   api("/anime/" + id + "/episodes?page=1")
-  ]);
-
-  currentAnime = detail.data;
-  currentEpisodes = episodes.data || [];
-
-  $("detailTitle").textContent = currentAnime.title_english || currentAnime.title;
-  $("detailPoster").src = imageOf(currentAnime);
-  $("synopsis").textContent = currentAnime.synopsis || "No synopsis available.";
-  $("detailMeta").innerHTML = `
-   <span class="pill">${safe(currentAnime.type || "Anime")}</span>
-   <span class="pill">${safe(currentAnime.status || "")}</span>
-   <span class="pill">⭐ ${safe(currentAnime.score || "N/A")}</span>`;
-
-  renderEpisodes();
- } catch (error) {
-  $("detailTitle").textContent = "Could not load anime";
-  $("synopsis").textContent = "Please go back and try again.";
-  $("episodeGrid").innerHTML = "";
- }
-}
-
-function showAbout() {
- alert("AnimeVerse is an anime discovery website with a video player for authorized video sources.");
-}
-
-/* ---------- Episodes and video storage ---------- */
-
-function animeID() {
- return String(currentAnime?.mal_id || "unknown");
-}
-
-function videoKey(number) {
- return animeID() + ":" + number;
-}
-
-function getVideo(number) {
- const key = videoKey(number);
- let saved = "";
- try {
-  saved = localStorage.getItem("animeverse-" + key) || "";
- } catch (e) {}
- return VIDEO_SOURCES[key] || saved;
-}
-
-function episodeNumber(ep, index) {
- return Number(ep.mal_id || ep.episode || index + 1);
-}
-
-function renderEpisodes() {
- if (!currentEpisodes.length) {
-  $("episodeGrid").innerHTML = '<div class="empty">No episodes found.</div>';
-  $("episodeStatus").textContent = "";
-  return;
- }
-
- $("episodeStatus").textContent = currentEpisodes.length + " loaded";
-
- $("episodeGrid").innerHTML = currentEpisodes.map((ep, index) => {
-  const number = episodeNumber(ep, index);
-  const title = ep.title || "Episode " + number;
-  const ready = !!getVideo(number);
-  return `
-   <button class="episode" onclick="playEpisode(${number})">
-    ▶ Episode ${number}
-    <small>${safe(title)} · ${ready ? "Video ready" : "Video not added"}</small>
-   </button>`;
- }).join("");
-}
-
-function renderPlayerEpisodes() {
- $("playerEpisodes").innerHTML = currentEpisodes.map((ep, index) => {
-  const number = episodeNumber(ep, index);
-  return `
-   <button class="episode" onclick="playEpisode(${number})">
-    ▶ Episode ${number}
-    <small>${getVideo(number) ? "Video ready" : "Video not added"}</small>
-   </button>`;
- }).join("");
-}
-
-function playFirst() {
- if (!currentEpisodes.length) return;
- playEpisode(episodeNumber(currentEpisodes[0], 0));
-}
-
-function nextEpisode() {
- const index = currentEpisodes.findIndex((ep, i) =>
-  episodeNumber(ep, i) === currentEpisode
- );
- if (index < 0 || index >= currentEpisodes.length - 1) {
-  $("notice").textContent = "No next episode in the loaded list.";
-  return;
- }
- playEpisode(episodeNumber(currentEpisodes[index + 1], index + 1));
-}
-
-function backToDetails() {
- $("playerPage").style.display = "none";
- if (currentAnime) {
-  $("details").style.display = "block";
- } else {
-  $("homePage").style.display = "block";
- }
- window.scrollTo({top:0, behavior:"smooth"});
-}
-
-/* ---------- Player ---------- */
-
-function showPlayer() {
- $("homePage").style.display = "none";
- $("details").style.display = "none";
- $("playerPage").style.display = "block";
- window.scrollTo({top:0, behavior:"smooth"});
-}
-
-function playEpisode(number) {
- if (!currentAnime) return;
- currentEpisode = Number(number);
- showPlayer();
-
- $("playerTitle").textContent = currentAnime.title_english || currentAnime.title;
- $("playerEpisode").textContent = "Episode " + currentEpisode;
- $("playingName").textContent = "Episode " + currentEpisode;
- $("videoURL").value = "";
- $("saveStatus").textContent = "";
-
- renderPlayerEpisodes();
-
- const url = getVideo(currentEpisode);
- if (!url) {
-  stopVideo();
-  $("notice").textContent =
-   "Video not added yet. Paste an authorized MP4 or WebM link below and press Save & Play.";
-  return;
- }
- loadVideo(url);
-}
-
-function stopVideo() {
- const video = $("video");
- video.pause();
- video.removeAttribute("src");
- video.load();
-}
-
-function loadVideo(url) {
- const video = $("video");
- $("notice").textContent = "Loading video...";
-
- video.onerror = showVideoError;
- video.onloadeddata = () => {
-  $("notice").textContent = "Video ready. Press play to start.";
- };
-
- video.src = url;
- video.load();
-
- video.play().then(() => {
-  $("notice").textContent = "Now playing!";
- }).catch(() => {
-  // Browsers block autoplay with sound until the user presses play.
-  if (video.error) {
-   showVideoError();
-  } else {
-   $("notice").textContent = "Video loaded. Press the play button to start.";
-  }
- });
-}
-
-function showVideoError() {
- const messages = {
-  1: "Playback was stopped.",
-  2: "A network error occurred.",
-  3: "The file is corrupt or in an unsupported format.",
-  4: "This link is not a playable video file. Use a direct .mp4 or .webm link."
- };
- const code = $("video").error?.code;
- $("notice").textContent =
-  "Video could not load. " + (messages[code] || "Check the URL and try again.");
-}
-
-function saveVideo() {
- const url = $("videoURL").value.trim();
-
- if (!url) {
-  $("saveStatus").textContent = "Please paste a video URL.";
-  return;
- }
-
- let parsed;
- try {
-  parsed = new URL(url);
- } catch (e) {
-  $("saveStatus").textContent = "Please enter a valid http or https URL.";
-  return;
- }
- if (!["https:", "http:"].includes(parsed.protocol)) {
-  $("saveStatus").textContent = "Please enter a valid http or https URL.";
-  return;
- }
-
- try {
-  localStorage.setItem("animeverse-" + videoKey(currentEpisode), url);
-  $("saveStatus").textContent = "Video URL saved in this browser.";
- } catch (e) {
-  $("saveStatus").textContent = "Saved for this session only (browser storage is blocked).";
- }
-
- renderPlayerEpisodes();
- loadVideo(url);
-}
-
-function testPlayer() {
- currentAnime = null;
- currentEpisodes = [];
- currentEpisode = 1;
-
- $("homePage").style.display = "none";
- $("details").style.display = "none";
- $("playerPage").style.display = "block";
-
- $("playerTitle").textContent = "AnimeVerse Player Test";
- $("playerEpisode").textContent = "Demo video";
- $("playingName").textContent = "Sample video";
- $("playerEpisodes").innerHTML = "";
- $("videoURL").value = "";
- $("saveStatus").textContent = "";
-
- window.scrollTo({top:0, behavior:"smooth"});
- loadVideo(VIDEO_SOURCES["demo:1"]);
-}
-
-loadAnime();
-</script>
 </body>
 </html>

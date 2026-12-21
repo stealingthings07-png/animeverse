@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -25,7 +24,7 @@ main{max-width:1400px;margin:auto;padding:20px 5%}
 .eyebrow{color:#c18cff;font-size:12px;letter-spacing:3px;font-weight:bold}
 .hero h1{font-size:clamp(42px,7vw,75px);margin:15px 0}
 .hero p{color:#d2c5df;line-height:1.7}
-.primary,.secondary{border:0;border-radius:25px;padding:13px 20px;font-weight:bold}
+.primary,.secondary{border:0;border-radius:25px;padding:13px 20px;font-weight:bold;margin:4px}
 .primary{background:linear-gradient(100deg,#9749e9,#d44fcb);color:white}
 .secondary{background:#292033;color:white;border:1px solid #59416d}
 .section{margin:40px 0}
@@ -175,9 +174,7 @@ footer{text-align:center;padding:30px;border-top:1px solid #30213e;color:#93849f
   <button class="secondary" onclick="nextEpisode()">Next Episode →</button>
  </div>
 
- <div class="notice" id="notice">
-  Select an episode to start playing.
- </div>
+ <div class="notice" id="notice">Select an episode to start playing.</div>
 
  <section class="section">
   <h2>Add Episode Video URL</h2>
@@ -211,6 +208,7 @@ const API = "https://api.jikan.moe/v4";
 
 /* Add authorized episode video URLs here.
    Format: "animeID:episodeNumber": "VIDEO_URL"
+   Example: "21:1": "https://your-site.com/onepiece-ep1.mp4"
 */
 const VIDEO_SOURCES = {
  "demo:1": "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
@@ -240,17 +238,21 @@ function safe(value) {
  }[c]));
 }
 
+/* ---------- Navigation ---------- */
+
 function home() {
  $("homePage").style.display = "block";
  $("details").style.display = "none";
  $("playerPage").style.display = "none";
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0, behavior:"smooth"});
 }
 
 function goTo(id) {
  home();
- setTimeout(() => $(id).scrollIntoView({behavior:"smooth"}),100);
+ setTimeout(() => $(id).scrollIntoView({behavior:"smooth"}), 100);
 }
+
+/* ---------- Catalogue ---------- */
 
 async function loadAnime() {
  try {
@@ -259,7 +261,7 @@ async function loadAnime() {
   animeList = result.data || [];
   renderAnime(animeList);
   $("catalogStatus").textContent = animeList.length + " anime";
- } catch(error) {
+ } catch (error) {
   $("catalogStatus").textContent = "Catalogue unavailable";
   $("animeGrid").innerHTML =
    '<div class="empty">Could not load anime. Check your internet and refresh.</div>';
@@ -301,13 +303,13 @@ function searchAnime(query) {
    const result = await api("/anime?q=" + encodeURIComponent(query) + "&limit=24&sfw=true");
    renderAnime(result.data || []);
    $("catalogStatus").textContent = "Search results";
-  } catch(error) {
+  } catch (error) {
    $("catalogStatus").textContent = "Search unavailable";
   }
- },400);
+ }, 400);
 }
 
-async function filterGenre(genre,button) {
+async function filterGenre(genre, button) {
  document.querySelectorAll(".genre").forEach(b => b.classList.remove("active"));
  button.classList.add("active");
  $("catalogStatus").textContent = "Searching...";
@@ -319,10 +321,12 @@ async function filterGenre(genre,button) {
   renderAnime(items);
   $("catalogStatus").textContent = genre + " anime";
   goTo("animeSection");
- } catch(error) {
+ } catch (error) {
   $("catalogStatus").textContent = "Could not load genre";
  }
 }
+
+/* ---------- Anime details ---------- */
 
 async function openAnime(id) {
  $("homePage").style.display = "none";
@@ -330,10 +334,10 @@ async function openAnime(id) {
  $("playerPage").style.display = "none";
  $("detailTitle").textContent = "Loading...";
  $("episodeGrid").innerHTML = '<div class="empty">Loading episodes...</div>';
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0, behavior:"smooth"});
 
  try {
-  const [detail,episodes] = await Promise.all([
+  const [detail, episodes] = await Promise.all([
    api("/anime/" + id + "/full"),
    api("/anime/" + id + "/episodes?page=1")
   ]);
@@ -344,20 +348,24 @@ async function openAnime(id) {
   $("detailTitle").textContent = currentAnime.title_english || currentAnime.title;
   $("detailPoster").src = imageOf(currentAnime);
   $("synopsis").textContent = currentAnime.synopsis || "No synopsis available.";
-
   $("detailMeta").innerHTML = `
    <span class="pill">${safe(currentAnime.type || "Anime")}</span>
    <span class="pill">${safe(currentAnime.status || "")}</span>
-   <span class="pill">⭐ ${safe(currentAnime.score || "N/A")}</span>
-  `;
+   <span class="pill">⭐ ${safe(currentAnime.score || "N/A")}</span>`;
 
   renderEpisodes();
- } catch(error) {
+ } catch (error) {
   $("detailTitle").textContent = "Could not load anime";
   $("synopsis").textContent = "Please go back and try again.";
   $("episodeGrid").innerHTML = "";
  }
 }
+
+function showAbout() {
+ alert("AnimeVerse is an anime discovery website with a video player for authorized video sources.");
+}
+
+/* ---------- Episodes and video storage ---------- */
 
 function animeID() {
  return String(currentAnime?.mal_id || "unknown");
@@ -369,23 +377,30 @@ function videoKey(number) {
 
 function getVideo(number) {
  const key = videoKey(number);
- return VIDEO_SOURCES[key] ||
-        localStorage.getItem("animeverse-" + key) || "";
+ let saved = "";
+ try {
+  saved = localStorage.getItem("animeverse-" + key) || "";
+ } catch (e) {}
+ return VIDEO_SOURCES[key] || saved;
+}
+
+function episodeNumber(ep, index) {
+ return Number(ep.mal_id || ep.episode || index + 1);
 }
 
 function renderEpisodes() {
  if (!currentEpisodes.length) {
   $("episodeGrid").innerHTML = '<div class="empty">No episodes found.</div>';
+  $("episodeStatus").textContent = "";
   return;
  }
 
  $("episodeStatus").textContent = currentEpisodes.length + " loaded";
 
- $("episodeGrid").innerHTML = currentEpisodes.map((ep,index) => {
-  const number = Number(ep.mal_id || ep.episode || index + 1);
+ $("episodeGrid").innerHTML = currentEpisodes.map((ep, index) => {
+  const number = episodeNumber(ep, index);
   const title = ep.title || "Episode " + number;
   const ready = !!getVideo(number);
-
   return `
    <button class="episode" onclick="playEpisode(${number})">
     ▶ Episode ${number}
@@ -394,11 +409,50 @@ function renderEpisodes() {
  }).join("");
 }
 
+function renderPlayerEpisodes() {
+ $("playerEpisodes").innerHTML = currentEpisodes.map((ep, index) => {
+  const number = episodeNumber(ep, index);
+  return `
+   <button class="episode" onclick="playEpisode(${number})">
+    ▶ Episode ${number}
+    <small>${getVideo(number) ? "Video ready" : "Video not added"}</small>
+   </button>`;
+ }).join("");
+}
+
+function playFirst() {
+ if (!currentEpisodes.length) return;
+ playEpisode(episodeNumber(currentEpisodes[0], 0));
+}
+
+function nextEpisode() {
+ const index = currentEpisodes.findIndex((ep, i) =>
+  episodeNumber(ep, i) === currentEpisode
+ );
+ if (index < 0 || index >= currentEpisodes.length - 1) {
+  $("notice").textContent = "No next episode in the loaded list.";
+  return;
+ }
+ playEpisode(episodeNumber(currentEpisodes[index + 1], index + 1));
+}
+
+function backToDetails() {
+ $("playerPage").style.display = "none";
+ if (currentAnime) {
+  $("details").style.display = "block";
+ } else {
+  $("homePage").style.display = "block";
+ }
+ window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ---------- Player ---------- */
+
 function showPlayer() {
  $("homePage").style.display = "none";
  $("details").style.display = "none";
  $("playerPage").style.display = "block";
- window.scrollTo({top:0,behavior:"smooth"});
+ window.scrollTo({top:0, behavior:"smooth"});
 }
 
 function playEpisode(number) {
@@ -416,28 +470,28 @@ function playEpisode(number) {
 
  const url = getVideo(currentEpisode);
  if (!url) {
-  $("video").pause();
-  $("video").removeAttribute("src");
-  $("video").load();
+  stopVideo();
   $("notice").textContent =
-   "Video not added yet. Paste an authorized MP4 or WebM video URL below and press Save & Play.";
+   "Video not added yet. Paste an authorized MP4 or WebM link below and press Save & Play.";
   return;
  }
-
  loadVideo(url);
+}
+
+function stopVideo() {
+ const video = $("video");
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
 }
 
 function loadVideo(url) {
  const video = $("video");
  $("notice").textContent = "Loading video...";
 
- video.onerror = () => {
-  $("notice").textContent =
-   "Video could not load. Check the URL and make sure the host allows playback on your website.";
- };
-
- video.oncanplay = () => {
-  $("notice").textContent = "Video ready. Press play if it has not started.";
+ video.onerror = showVideoError;
+ video.onloadeddata = () => {
+  $("notice").textContent = "Video ready. Press play to start.";
  };
 
  video.src = url;
@@ -446,8 +500,25 @@ function loadVideo(url) {
  video.play().then(() => {
   $("notice").textContent = "Now playing!";
  }).catch(() => {
-  $("notice").textContent = "Video loaded. Tap the play button to start.";
+  // Browsers block autoplay with sound until the user presses play.
+  if (video.error) {
+   showVideoError();
+  } else {
+   $("notice").textContent = "Video loaded. Press the play button to start.";
+  }
  });
+}
+
+function showVideoError() {
+ const messages = {
+  1: "Playback was stopped.",
+  2: "A network error occurred.",
+  3: "The file is corrupt or in an unsupported format.",
+  4: "This link is not a playable video file. Use a direct .mp4 or .webm link."
+ };
+ const code = $("video").error?.code;
+ $("notice").textContent =
+  "Video could not load. " + (messages[code] || "Check the URL and try again.");
 }
 
 function saveVideo() {
@@ -458,60 +529,27 @@ function saveVideo() {
   return;
  }
 
+ let parsed;
  try {
-  const parsed = new URL(url);
-  if (!["https:","http:"].includes(parsed.protocol)) throw Error();
-
-  const key = videoKey(currentEpisode);
-  localStorage.setItem("animeverse-" + key,url);
-
-  $("saveStatus").textContent = "Video URL saved successfully!";
-  renderPlayerEpisodes();
-  loadVideo(url);
- } catch(error) {
+  parsed = new URL(url);
+ } catch (e) {
   $("saveStatus").textContent = "Please enter a valid http or https URL.";
+  return;
  }
-}
-
-function renderPlayerEpisodes() {
- $("playerEpisodes").innerHTML = currentEpisodes.map((ep,index) => {
-  const number = Number(ep.mal_id || ep.episode || index + 1);
-  return `
-   <button class="episode" onclick="playEpisode(${number})">
-    ▶ Episode ${number}
-    <small>${getVideo(number) ? "Video ready" : "Video not added"}</small>
-   </button>`;
- }).join("");
-}
-
-function playFirst() {
- if (!currentEpisodes.length) return;
- const first = currentEpisodes[0];
- playEpisode(Number(first.mal_id || first.episode || 1));
-}
-
-function nextEpisode() {
- const index = currentEpisodes.findIndex((ep,i) =>
-  Number(ep.mal_id || ep.episode || i + 1) === currentEpisode
- );
-
- if (index < 0 || index >= currentEpisodes.length - 1) {
-  $("notice").textContent = "No next episode in the loaded list.";
+ if (!["https:", "http:"].includes(parsed.protocol)) {
+  $("saveStatus").textContent = "Please enter a valid http or https URL.";
   return;
  }
 
- const next = currentEpisodes[index + 1];
- playEpisode(Number(next.mal_id || next.episode || index + 2));
-}
-
-function backToDetails() {
- $("playerPage").style.display = "none";
- if (currentAnime) {
-  $("details").style.display = "block";
- } else {
-  $("homePage").style.display = "block";
+ try {
+  localStorage.setItem("animeverse-" + videoKey(currentEpisode), url);
+  $("saveStatus").textContent = "Video URL saved in this browser.";
+ } catch (e) {
+  $("saveStatus").textContent = "Saved for this session only (browser storage is blocked).";
  }
- window.scrollTo({top:0,behavior:"smooth"});
+
+ renderPlayerEpisodes();
+ loadVideo(url);
 }
 
 function testPlayer() {
@@ -530,13 +568,8 @@ function testPlayer() {
  $("videoURL").value = "";
  $("saveStatus").textContent = "";
 
- window.scrollTo({top:0,behavior:"smooth"});
-
+ window.scrollTo({top:0, behavior:"smooth"});
  loadVideo(VIDEO_SOURCES["demo:1"]);
-}
-
-function showAbout() {
- alert("AnimeVerse is an anime discovery website with a video player for authorized video sources.");
 }
 
 loadAnime();
